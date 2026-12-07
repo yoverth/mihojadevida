@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import WorkCategoryPageClient from "@/components/work/WorkCategoryPageClient";
 import { projects } from "@/lib/projects";
+import { SITE_CONFIG } from "@/lib/site";
 
 type WorkFilter = "all" | "web-uiux" | "mobile";
 
@@ -19,17 +20,35 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: PageProps): Metadata {
   const { category } = params;
+  if (!validFilters.includes(category as WorkFilter)) {
+    return {};
+  }
+
   const label =
     category === "all"
-      ? "My Work"
+      ? "All Projects"
       : category === "web-uiux"
-        ? "Web & UI/UX Work"
-        : category === "mobile"
-          ? "Mobile Work"
-          : "Website Work";
+        ? "Web & Systems Work"
+        : "Mobile Work";
+
+  const description =
+    category === "all"
+      ? `Selected software engineering, web, mobile, and networking projects by ${SITE_CONFIG.name}.`
+      : category === "web-uiux"
+        ? `Full-stack web applications and enterprise networking architectures by ${SITE_CONFIG.name}.`
+        : `React Native & Expo offline-first mobile applications by ${SITE_CONFIG.name}.`;
 
   return {
-    title: `${label} | Hussein Abdow`,
+    title: label,
+    description,
+    alternates: {
+      canonical: `/work/${category}`,
+    },
+    openGraph: {
+      title: `${label} | ${SITE_CONFIG.name}`,
+      description,
+      url: `/work/${category}`,
+    },
   };
 }
 

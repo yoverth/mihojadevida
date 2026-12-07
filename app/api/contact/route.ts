@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { SITE_CONFIG } from "@/lib/site";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -10,6 +9,7 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
     const { name, email, message, website } = body ?? {};
 
+    // Honeypot trap: if the hidden 'website' field is populated, treat as bot spam
     if (typeof website === "string" && website.trim() !== "") {
       return NextResponse.json({ success: true });
     }
@@ -28,12 +28,22 @@ export async function POST(request: Request) {
       );
     }
 
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      console.error("Contact route misconfigured: missing RESEND_API_KEY");
+      return NextResponse.json(
+        { error: "Contact service is temporarily unavailable." },
+        { status: 500 }
+      );
+    }
+
+    const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
-      from: "Hussein Abdow <hello@husseinabdow.me>",
-      to: "hussabdow@gmail.com",
+      from: "Portafolio Yoverth <onboarding@resend.dev>",
+      to: SITE_CONFIG.email,
       replyTo: email.trim(),
-      subject: `New portfolio contact from ${name.trim()}`,
-      text: `Name: ${name.trim()}\nEmail: ${email.trim()}\n\nMessage:\n${message.trim()}`,
+      subject: `Nuevo mensaje del portafolio de ${name.trim()}`,
+      text: `Nombre: ${name.trim()}\nEmail: ${email.trim()}\n\nMensaje:\n${message.trim()}`,
     });
 
     if (error) {

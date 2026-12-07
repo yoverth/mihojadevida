@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useLanguage } from "@/context/LanguageContext";
 
 type FormState = { name: string; email: string; message: string; website: string };
 
@@ -13,18 +14,58 @@ const inputClasses =
   "w-full rounded-lg border border-border bg-surface px-4 py-3 font-body text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:outline-2 focus:outline-accentUx focus:outline-offset-0 focus:border-accentUx transition-colors";
 
 export default function Contact() {
+  const { lang } = useLanguage();
   const [form, setForm] = useState<FormState>(initialForm);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [clientError, setClientError] = useState<string | null>(null);
+
+  const t = {
+    en: {
+      title: "Let's talk",
+      subtitle: "Got a project, a role, or just a question? Send it over — I read everything.",
+      errorName: "Please add your name.",
+      errorEmail: "Please add a valid email address.",
+      errorMessage: "Please write a short message.",
+      successTitle: "Thanks — I'll get back to you soon.",
+      successDesc: "Your message is in my inbox. Urgent? Email me directly at ",
+      labelName: "Name",
+      placeholderName: "Your name",
+      labelEmail: "Your Email",
+      placeholderEmail: "you@example.com",
+      labelMessage: "Message",
+      placeholderMessage: "What are you building?",
+      fallbackError: "Something went wrong — try emailing me directly at ",
+      btnSending: "Sending...",
+      btnSend: "SEND MESSAGE",
+    },
+    es: {
+      title: "Hablemos",
+      subtitle: "¿Tienes un proyecto, una vacante o una duda? Envíalo — leo todo.",
+      errorName: "Por favor, escribe tu nombre.",
+      errorEmail: "Por favor, añade un correo electrónico válido.",
+      errorMessage: "Por favor, escribe un mensaje corto.",
+      successTitle: "Gracias — te responderé pronto.",
+      successDesc: "Tu mensaje está en mi bandeja. ¿Es urgente? Escríbeme a ",
+      labelName: "Nombre",
+      placeholderName: "Tu nombre",
+      labelEmail: "Tu Correo",
+      placeholderEmail: "tu@ejemplo.com",
+      labelMessage: "Mensaje",
+      placeholderMessage: "¿Qué estás construyendo?",
+      fallbackError: "Algo salió mal — intenta escribirme directamente a ",
+      btnSending: "Enviando...",
+      btnSend: "ENVIAR MENSAJE",
+    },
+  }[lang];
 
   const update = (field: keyof FormState) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
 
   const validate = () => {
-    if (!form.name.trim()) return "Please add your name.";
-    if (!EMAIL_REGEX.test(form.email.trim())) return "Please add a valid email address.";
-    if (!form.message.trim()) return "Please write a short message.";
+    if (!form.name.trim()) return t.errorName;
+    if (!EMAIL_REGEX.test(form.email.trim())) return t.errorEmail;
+    if (!form.message.trim()) return t.errorMessage;
     return null;
   };
 
@@ -54,10 +95,10 @@ export default function Contact() {
     <section className="relative w-full px-6 py-16 md:py-24">
       <div className="max-w-3xl mx-auto">
         <h1 className="font-display text-[clamp(2.5rem,7vw,4.5rem)] font-black leading-[0.95] tracking-[-0.03em] uppercase text-ink">
-          Let&apos;s talk
+          {t.title}
         </h1>
         <p className="mt-4 max-w-lg font-body text-sm leading-relaxed text-muted">
-          Got a project, a role, or just a question? Send it over — I read everything.
+          {t.subtitle}
         </p>
 
         <div className="mt-12">
@@ -73,17 +114,15 @@ export default function Contact() {
                   className="rounded-xl border border-border bg-surface p-8"
                 >
                   <p className="font-display text-xl font-bold text-ink">
-                    Thanks — I&apos;ll get back to you soon.
+                    {t.successTitle}
                   </p>
                   <p className="mt-2 font-body text-sm text-muted">
-                    Your message is in my inbox. Urgent? DM me on Instagram{" "}
+                    {t.successDesc}
                     <a
-                      href="https://instagram.com/huss_codes"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href="mailto:yoverpreciado23@gmail.com"
                       className="text-accentUx hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentUx focus-visible:outline-offset-2 rounded"
                     >
-                      @huss_codes
+                      yoverpreciado23@gmail.com
                     </a>
                     .
                   </p>
@@ -102,46 +141,46 @@ export default function Contact() {
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div className="flex flex-col gap-2">
                       <label htmlFor="contact-name" className="font-body text-xs font-medium tracking-[0.08em] uppercase text-muted">
-                        Name
+                        {t.labelName}
                       </label>
                       <input
                         id="contact-name"
                         type="text"
                         value={form.name}
                         onChange={update("name")}
-                        placeholder="Your name"
+                        placeholder={t.placeholderName}
                         className={inputClasses}
                       />
                     </div>
                     <div className="flex flex-col gap-2">
                       <label htmlFor="contact-email" className="font-body text-xs font-medium tracking-[0.08em] uppercase text-muted">
-                       Your Emailss
+                        {t.labelEmail}
                       </label>
                       <input
                         id="contact-email"
                         type="email"
                         value={form.email}
                         onChange={update("email")}
-                        placeholder="you@example.com"
+                        placeholder={t.placeholderEmail}
                         className={inputClasses}
                       />
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
                     <label htmlFor="contact-message" className="font-body text-xs font-medium tracking-[0.08em] uppercase text-muted">
-                      Message
+                      {t.labelMessage}
                     </label>
                     <textarea
                       id="contact-message"
                       rows={6}
                       value={form.message}
                       onChange={update("message")}
-                      placeholder="What are you building?"
+                      placeholder={t.placeholderMessage}
                       className={`${inputClasses} resize-y`}
                     />
                   </div>
 
-                  {/* Honeypot spam trap — hidden off-screen, real users never see or fill it */}
+                  {/* Honeypot spam trap — hidden off-screen */}
                   <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
                     <label htmlFor="contact-website">Website</label>
                     <input
@@ -157,13 +196,13 @@ export default function Contact() {
 
                   {(clientError || status === "error") && (
                     <p className="font-body text-sm text-red-400" role="alert">
-                      {clientError ?? "Something went wrong — try emailing me directly at "}
+                      {clientError ?? t.fallbackError}
                       {status === "error" && (
                         <a
-                          href="mailto:hussabdow@gmail.com"
+                          href="mailto:yoverpreciado23@gmail.com"
                           className="text-accentUx hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentUx focus-visible:outline-offset-2 rounded"
                         >
-                          hussabdow@gmail.com
+                          yoverpreciado23@gmail.com
                         </a>
                       )}
                     </p>
@@ -180,10 +219,10 @@ export default function Contact() {
                           aria-hidden
                           className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-ink/30 border-t-ink"
                         />
-                        Sending...
+                        {t.btnSending}
                       </>
                     ) : (
-                      "SEND MESSAGE"
+                      t.btnSend
                     )}
                   </button>
                 </motion.form>

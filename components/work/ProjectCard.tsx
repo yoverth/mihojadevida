@@ -3,15 +3,19 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import type { Project } from "@/lib/projects";
+import { getLocalizedProject, type Project } from "@/lib/projects";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ProjectCard({
-  project,
+  project: rawProject,
   priority = false,
 }: {
   project: Project;
   priority?: boolean;
 }) {
+  const { lang } = useLanguage();
+  const project = getLocalizedProject(rawProject, lang);
+
   return (
     <div className="h-full">
       <Link

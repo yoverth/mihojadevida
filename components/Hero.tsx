@@ -4,8 +4,10 @@ import Link from "next/link";
 import Portrait from "./Portrait";
 import { useHoverSide } from "@/lib/useHoverSide";
 import { useIsMobile } from "@/lib/useIsMobile";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Hero() {
+  const { lang } = useLanguage();
   const blend = useHoverSide();
   const isMobile = useIsMobile();
 
@@ -33,11 +35,40 @@ export default function Hero() {
     : "opacity 150ms linear, color 150ms linear";
   const fadeTransition = isMobile ? undefined : "opacity 150ms linear";
 
+  const copy = {
+    en: {
+      srTitle: "Yoverth Preciado — Software Engineer & Systems Engineering Student",
+      leftTitleLine1: "FULL STACK & WEB",
+      leftTitleLine2: "DEVELOPER",
+      leftDesc:
+        "I build modern web applications, efficient interfaces, and clean architectures focused on performance and scalability.",
+      rightTitleLine1: "MOBILE &",
+      rightTitleLine2: "SOFTWARE ENG.",
+      rightDesc:
+        "Mobile application development and software solutions focused on databases, networking, and continuous integration.",
+      cta: "PROJECTS",
+    },
+    es: {
+      srTitle: "Yoverth Preciado — Ingeniero de Software en formación y Estudiante de Ingeniería de Sistemas",
+      leftTitleLine1: "DESARROLLADOR",
+      leftTitleLine2: "FULL STACK & WEB",
+      leftDesc:
+        "Construyo aplicaciones web modernas, interfaces eficientes y arquitecturas limpias orientadas al rendimiento y la escalabilidad.",
+      rightTitleLine1: "MÓVIL & ING.",
+      rightTitleLine2: "DE SOFTWARE",
+      rightDesc:
+        "Desarrollo de aplicaciones móviles y soluciones de software con foco en bases de datos, redes e integración continua.",
+      cta: "PROYECTOS",
+    },
+  }[lang];
+
   return (
-    <section className="relative w-full px-6 py-6 md:py-8">
+    <section className="relative w-full px-6 py-8 md:py-8">
+      <h1 className="sr-only">{copy.srTitle}</h1>
+
       {/* Edge vignette */}
       <div
-        aria-hidden
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
@@ -45,16 +76,15 @@ export default function Hero() {
         }}
       />
 
-      {/* Grid: Lado Izquierdo | Foto Centro | Lado Derecho */}
-      <div className="relative grid grid-cols-[1fr_2fr_1fr] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-1.5 sm:gap-3 lg:gap-8 xl:gap-10 items-center justify-items-center max-w-[1700px] mx-auto">
-        
-        {/* LADO IZQUIERDO: Web & Frontend */}
+      {/* Responsive layout: stacked cleanly on mobile, 3-column split-portrait on md+ */}
+      <div className="relative grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-7 md:gap-4 lg:gap-8 xl:gap-10 items-center justify-items-center max-w-[1700px] mx-auto">
+        {/* LEFT: Full Stack & Web */}
         <Link
           href="/work/web-uiux"
-          className="min-w-0 max-w-full text-right pr-0.5 sm:pr-1 lg:pr-2 xl:pr-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentUx focus-visible:outline-offset-4 rounded"
+          className="order-2 md:order-1 min-w-0 max-w-full text-center md:text-right md:pr-2 xl:pr-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentUx focus-visible:outline-offset-4 rounded"
         >
           <h2
-            className="font-display text-[clamp(0.875rem,4vw,4.5rem)] sm:text-[clamp(1.125rem,4vw,4.5rem)] font-black leading-[0.85] tracking-[-0.04em] lg:tracking-[-0.02em] uppercase will-change-transform"
+            className="font-display text-[clamp(1.6rem,4vw,4.5rem)] font-black leading-[0.88] tracking-[-0.03em] lg:tracking-[-0.02em] uppercase will-change-transform"
             style={{
               opacity: uxOpacity,
               color: uxColor,
@@ -63,42 +93,40 @@ export default function Hero() {
               transition: hoverTransition,
             }}
           >
-            <div>
-              FULL STACK &amp; <span className="whitespace-nowrap">WEB</span>
-            </div>
-            <div>DEVELOPER</div>
+            <div>{copy.leftTitleLine1}</div>
+            <div>{copy.leftTitleLine2}</div>
           </h2>
           <p
-            className="mt-5 max-w-[300px] font-body text-[clamp(14px,1.6vw,17px)] leading-relaxed text-muted max-md:hidden"
+            className="mt-3 md:mt-5 mx-auto md:mx-0 md:ml-auto max-w-[320px] font-body text-[14px] md:text-[clamp(14px,1.6vw,17px)] leading-relaxed text-muted"
             style={{ opacity: uxOpacity, transition: fadeTransition }}
           >
-            Construyo aplicaciones web modernas, interfaces eficientes y arquitecturas limpias orientadas al rendimiento y la escalabilidad.
+            {copy.leftDesc}
           </p>
         </Link>
 
-        {/* CENTRO: Tu Retrato / Foto */}
-        <div className="relative z-10 min-w-0 w-full">
+        {/* CENTER: Split Portrait */}
+        <div className="order-1 md:order-2 relative z-10 min-w-0 w-full flex justify-center">
           <div
-            aria-hidden
+            aria-hidden="true"
             className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[160%] h-[130%] blur-3xl"
             style={{
               background:
                 "radial-gradient(circle at 32% 42%, rgba(167, 139, 250, 0.11), transparent 55%), radial-gradient(circle at 68% 58%, rgba(56, 189, 248, 0.11), transparent 55%)",
             }}
           />
-          <div className="relative">
+          <div className="relative w-full flex justify-center">
             <Portrait blend={isMobile ? 50 : blend} />
           </div>
         </div>
 
-        {/* LADO DERECHO: Mobile & Backend / Software */}
-        <div className="min-w-0 flex flex-col items-start pl-0.5 sm:pl-1 lg:pl-2 xl:pl-4">
+        {/* RIGHT: Mobile & Software Eng */}
+        <div className="order-3 min-w-0 flex flex-col items-center md:items-start md:pl-2 xl:pl-4">
           <Link
             href="/work/mobile"
-            className="text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentDev focus-visible:outline-offset-4 rounded"
+            className="text-center md:text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentDev focus-visible:outline-offset-4 rounded"
           >
             <h2
-              className="font-display text-[clamp(0.875rem,4vw,4.5rem)] sm:text-[clamp(1.125rem,4vw,4.5rem)] font-black leading-[0.85] tracking-[-0.04em] lg:tracking-[-0.02em] uppercase will-change-transform"
+              className="font-display text-[clamp(1.6rem,4vw,4.5rem)] font-black leading-[0.88] tracking-[-0.03em] lg:tracking-[-0.02em] uppercase will-change-transform"
               style={{
                 opacity: devOpacity,
                 color: devColor,
@@ -107,23 +135,23 @@ export default function Hero() {
                 transition: hoverTransition,
               }}
             >
-              <div>Mobile &amp;</div>
-              <div>Software Eng.</div>
+              <div>{copy.rightTitleLine1}</div>
+              <div>{copy.rightTitleLine2}</div>
             </h2>
             <p
-              className="mt-5 max-w-[300px] font-body text-[clamp(14px,1.6vw,17px)] leading-relaxed text-muted max-md:hidden"
+              className="mt-3 md:mt-5 mx-auto md:mx-0 max-w-[320px] font-body text-[14px] md:text-[clamp(14px,1.6vw,17px)] leading-relaxed text-muted"
               style={{ opacity: devOpacity, transition: fadeTransition }}
             >
-              Desarrollo de aplicaciones móviles y soluciones de software con foco en bases de datos, redes e integración continua.
+              {copy.rightDesc}
             </p>
           </Link>
           <Link
             href="/work/all"
-            className="group mt-7 hidden sm:inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentDev/60 rounded-full px-4 py-2 transition-colors hover:bg-accentDev hover:text-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentDev focus-visible:outline-offset-4"
+            className="group mt-6 md:mt-7 inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentDev/60 rounded-full px-5 py-2.5 transition-colors hover:bg-accentDev hover:text-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentDev focus-visible:outline-offset-4"
           >
-            <span>PROYECTOS</span>
+            <span>{copy.cta}</span>
             <span
-              aria-hidden
+              aria-hidden="true"
               className="transition-transform duration-200 group-hover:translate-x-1"
             >
               &rarr;

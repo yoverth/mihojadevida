@@ -6,7 +6,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, ExternalLink } from "lucide-react";
-import type { Project } from "@/lib/projects";
+import { getLocalizedProject, type Project } from "@/lib/projects";
+import { useLanguage } from "@/context/LanguageContext";
 import ScrollReveal from "@/components/ScrollReveal";
 import { SCROLL_REVEAL_EASE, useScrollReveal } from "@/lib/useScrollReveal";
 
@@ -17,7 +18,7 @@ function GithubIcon({ size = 16 }: { size?: number }) {
       height={size}
       viewBox="0 0 24 24"
       fill="currentColor"
-      aria-hidden
+      aria-hidden="true"
     >
       <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.2.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
     </svg>
@@ -29,10 +30,15 @@ interface ProjectDetailPageClientProps {
   nextProject: Project;
 }
 
-function getCategoryLabel(category: Project["category"]): string {
+function getCategoryLabel(category: Project["category"], lang: "en" | "es"): string {
+  if (lang === "es") {
+    if (category === "ui-ux") return "Diseño UI/UX";
+    if (category === "mobile") return "Proyecto Móvil";
+    return "Web & Sistemas";
+  }
   if (category === "ui-ux") return "UI/UX Work";
   if (category === "mobile") return "Mobile Work";
-  return "Website Work";
+  return "Web & Systems";
 }
 
 function getAccentText(category: Project["category"]): string {
@@ -41,7 +47,7 @@ function getAccentText(category: Project["category"]): string {
   return "text-muted";
 }
 
-type GalleryItem = Project["gallery"][number];
+type GalleryItemType = Project["gallery"][number];
 
 const tagPillClasses =
   "font-body text-[11px] uppercase tracking-[0.08em] px-2.5 py-1 rounded-full border-[1.5px] border-accentUx/60 bg-accentUx/5 text-accentUx";
@@ -50,16 +56,12 @@ const eyebrowClasses =
   "font-body text-[12px] uppercase tracking-[0.12em] text-muted mb-3";
 
 function getImageDimensions(src: string) {
-  if (src.includes("timberfy") || src.includes("timberland-shoe-app")) {
-    return { width: 720, height: 1280 };
-  }
-  if (src.includes("konfab/all-screens")) return { width: 1600, height: 1294 };
-  if (src.includes("smart-road-safety/all-screens")) return { width: 2560, height: 957 };
-  if (src.includes("konfab") || src.includes("smart-road-safety")) {
-    return { width: 578, height: 1050 };
-  }
-  if (src.includes("vanlife")) return { width: 1919, height: 881 };
-  return { width: 1920, height: 1077 };
+  if (src.includes("restopro/")) return { width: 1448, height: 1086 };
+  if (src.includes("gestion-cafetera/cafeteria-cel")) return { width: 1080, height: 2400 };
+  if (src.includes("gestion-cafetera/cafeteria.png")) return { width: 1907, height: 925 };
+  if (src.includes("antorcha-y-carbon/")) return { width: 1905, height: 912 };
+  if (src.includes("network-infra/")) return { width: 1672, height: 941 };
+  return { width: 1920, height: 1080 };
 }
 
 const revealEase = [0.22, 1, 0.36, 1] as const;
@@ -74,7 +76,7 @@ function GalleryItem({
   isOverview = false,
   columns = 1,
 }: {
-  item: GalleryItem;
+  item: GalleryItemType;
   alt: string;
   onOpen: () => void;
   index: number;
@@ -125,6 +127,7 @@ function GalleryItem({
         </header>
         <button
           type="button"
+          aria-label={alt}
           onClick={onOpen}
           className="mx-auto block w-full overflow-hidden rounded-2xl border border-border bg-surface cursor-pointer focus:outline-none focus-visible:border-ink shadow-[0_18px_50px_rgba(0,0,0,0.35)]"
           style={{
@@ -132,7 +135,6 @@ function GalleryItem({
             ...(item.type === "video"
               ? { aspectRatio: "16 / 10" }
               : {
-                  // Match the image's real aspect ratio so nothing is cropped (regression fix).
                   aspectRatio: `${imageDimensions.width} / ${imageDimensions.height}`,
                   maxWidth: `min(100%, calc(68vh * ${(
                     imageDimensions.width / imageDimensions.height
@@ -143,6 +145,7 @@ function GalleryItem({
           {item.type === "video" ? (
             <video
               src={item.src}
+              aria-label={alt}
               className="block h-full w-full object-contain"
               autoPlay
               muted
@@ -168,7 +171,7 @@ function GalleryItem({
   return (
     <div
       ref={ref}
-      className={isMobile || isUiUx ? "mb-0 max-w-[280px]" : "mb-10 md:mb-16"}
+      className={isMobile || isUiUx ? "mb-0 w-full max-w-[260px]" : "mb-10 md:mb-16"}
     >
       <header
         style={headerStyle}
@@ -185,17 +188,21 @@ function GalleryItem({
       </header>
       <button
         type="button"
+        aria-label={alt}
         onClick={onOpen}
         style={buttonStyle}
-         className={isMobile
-           ? "mx-auto block w-full aspect-[9/16] max-w-[280px] overflow-hidden rounded-xl border border-border bg-surface cursor-pointer focus:outline-none focus-visible:border-ink"
-           : isUiUx
-             ? "mx-auto block w-full aspect-[9/16] max-w-full overflow-hidden rounded-xl border border-border bg-surface cursor-pointer focus:outline-none focus-visible:border-ink"
-           : "mx-auto block w-full aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-surface cursor-pointer focus:outline-none focus-visible:border-ink shadow-[0_18px_50px_rgba(0,0,0,0.35)]"}
+        className={
+          isMobile
+            ? "mx-auto block w-full aspect-[9/20] max-w-[260px] overflow-hidden rounded-xl border border-border bg-surface cursor-pointer focus:outline-none focus-visible:border-ink"
+            : isUiUx
+              ? "mx-auto block w-full aspect-[9/16] max-w-full overflow-hidden rounded-xl border border-border bg-surface cursor-pointer focus:outline-none focus-visible:border-ink"
+              : "mx-auto block w-full aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-surface cursor-pointer focus:outline-none focus-visible:border-ink shadow-[0_18px_50px_rgba(0,0,0,0.35)]"
+        }
       >
         {item.type === "video" ? (
           <video
             src={item.src}
+            aria-label={alt}
             className="block h-full w-full object-contain"
             autoPlay
             muted
@@ -209,7 +216,7 @@ function GalleryItem({
             alt={alt}
             width={imageDimensions.width}
             height={imageDimensions.height}
-            className={isMobile ? "block h-full w-full object-cover" : "block h-full w-auto object-contain"}
+            className={isMobile ? "block h-full w-full object-cover" : "block h-full w-full object-contain"}
           />
         )}
       </button>
@@ -218,12 +225,45 @@ function GalleryItem({
 }
 
 export default function ProjectDetailPageClient({
-  project,
-  nextProject,
+  project: rawProject,
+  nextProject: rawNextProject,
 }: ProjectDetailPageClientProps) {
-  const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
+  const { lang } = useLanguage();
+  const project = getLocalizedProject(rawProject, lang);
+  const nextProject = getLocalizedProject(rawNextProject, lang);
+
+  const [lightboxItem, setLightboxItem] = useState<GalleryItemType | null>(null);
   const coverDimensions = getImageDimensions(project.coverSrc);
   const nextReveal = useScrollReveal<HTMLElement>({ threshold: 0.15 });
+
+  const labels = {
+    en: {
+      breadcrumbAria: "Project navigation",
+      backTo: "Back to",
+      whatIBuilt: "What I Built",
+      theChallenge: "The Challenge",
+      projectInfo: "Project Info",
+      viewGithub: "View on GitHub",
+      liveDemo: "Live Demo",
+      viewFigma: "View in Figma",
+      nextProject: "Next Project",
+      close: "X Close",
+      closeAria: "Close preview",
+    },
+    es: {
+      breadcrumbAria: "Navegación del proyecto",
+      backTo: "Volver a",
+      whatIBuilt: "Lo que construí",
+      theChallenge: "El reto técnico",
+      projectInfo: "Info del proyecto",
+      viewGithub: "Ver en GitHub",
+      liveDemo: "Sitio en vivo",
+      viewFigma: "Ver en Figma",
+      nextProject: "Siguiente proyecto",
+      close: "X Cerrar",
+      closeAria: "Cerrar vista previa",
+    },
+  }[lang];
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -253,12 +293,12 @@ export default function ProjectDetailPageClient({
       className="min-h-screen bg-bg text-ink px-6 md:px-16 py-10 md:py-14"
     >
       <div className="max-w-[1200px] mx-auto">
-        <nav className="mb-8">
+        <nav aria-label={labels.breadcrumbAria} className="mb-8">
           <Link
             href={project.category === "mobile" ? "/work/mobile" : "/work/web-uiux"}
             className={`font-body text-[12px] uppercase tracking-[0.12em] ${getAccentText(project.category)} hover:opacity-70 transition-opacity`}
           >
-            &larr; Back to {getCategoryLabel(project.category)}
+            &larr; {labels.backTo} {getCategoryLabel(project.category, lang)}
           </Link>
         </nav>
 
@@ -279,7 +319,7 @@ export default function ProjectDetailPageClient({
                 </ScrollReveal>
 
                 <ScrollReveal distance={30} duration={600} className="mb-8 md:mb-10">
-                  <p className={`${eyebrowClasses}`}>What I Built</p>
+                  <p className={`${eyebrowClasses}`}>{labels.whatIBuilt}</p>
                   <ul className="space-y-3">
                     {project.builtItems.map((item) => (
                       <li
@@ -288,7 +328,7 @@ export default function ProjectDetailPageClient({
                       >
                         <CheckCircle2
                           size={16}
-                          aria-hidden
+                          aria-hidden="true"
                           className="mt-[5px] shrink-0 text-accentUx"
                         />
                         <span>{item}</span>
@@ -298,7 +338,7 @@ export default function ProjectDetailPageClient({
                 </ScrollReveal>
 
                 <ScrollReveal distance={30} duration={600}>
-                  <p className={`${eyebrowClasses}`}>The Challenge</p>
+                  <p className={`${eyebrowClasses}`}>{labels.theChallenge}</p>
                   <p className="border-l-2 border-accentUx pl-4 font-body text-[15px] md:text-[16px] leading-relaxed text-ink/90">
                     {project.challenge}
                   </p>
@@ -311,11 +351,11 @@ export default function ProjectDetailPageClient({
                   duration={600}
                   className="rounded-2xl border border-border bg-surface p-6"
                 >
-                  <p className={`${eyebrowClasses} mb-2`}>Project Info</p>
+                  <p className={`${eyebrowClasses} mb-2`}>{labels.projectInfo}</p>
                   <p
                     className={`font-body text-[12px] uppercase tracking-[0.12em] ${getAccentText(project.category)} mb-3`}
                   >
-                    {getCategoryLabel(project.category)}
+                    {getCategoryLabel(project.category, lang)}
                   </p>
                   <p className="font-body text-[14px] text-muted mb-4">
                     {project.year}
@@ -327,27 +367,41 @@ export default function ProjectDetailPageClient({
                       </span>
                     ))}
                   </div>
-                  {project.repoUrl ? (
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentDev/60 rounded-full px-4 py-2 transition-colors hover:bg-accentDev hover:text-bg"
-                    >
-                      <GithubIcon size={14} />
-                      <span>View on GitHub</span>
-                    </a>
-                  ) : project.figmaUrl ? (
-                    <a
-                      href={project.figmaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentUx/60 rounded-full px-4 py-2 transition-colors hover:bg-accentUx hover:text-bg"
-                    >
-                      <ExternalLink size={14} />
-                      <span>View in Figma</span>
-                    </a>
-                  ) : null}
+                  <div className="flex flex-wrap gap-2.5">
+                    {project.repoUrl ? (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentDev/60 rounded-full px-4 py-2 transition-colors hover:bg-accentDev hover:text-bg"
+                      >
+                        <GithubIcon size={14} />
+                        <span>{labels.viewGithub}</span>
+                      </a>
+                    ) : null}
+                    {project.liveUrl ? (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-emerald-400/60 rounded-full px-4 py-2 transition-colors hover:bg-emerald-400 hover:text-bg"
+                      >
+                        <ExternalLink size={14} aria-hidden="true" />
+                        <span>{labels.liveDemo}</span>
+                      </a>
+                    ) : null}
+                    {!project.repoUrl && project.figmaUrl ? (
+                      <a
+                        href={project.figmaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentUx/60 rounded-full px-4 py-2 transition-colors hover:bg-accentUx hover:text-bg"
+                      >
+                        <ExternalLink size={14} aria-hidden="true" />
+                        <span>{labels.viewFigma}</span>
+                      </a>
+                    ) : null}
+                  </div>
                 </ScrollReveal>
               </aside>
             </div>
@@ -364,27 +418,41 @@ export default function ProjectDetailPageClient({
                 </span>
               ))}
             </div>
-            {project.repoUrl ? (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentDev/60 rounded-full px-4 py-2 transition-colors hover:bg-accentDev hover:text-bg"
-              >
-                <GithubIcon size={14} />
-                <span>View on GitHub</span>
-              </a>
-            ) : project.figmaUrl ? (
-              <a
-                href={project.figmaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentUx/60 rounded-full px-4 py-2 transition-colors hover:bg-accentUx hover:text-bg"
-              >
-                <ExternalLink size={14} />
-                <span>View in Figma</span>
-              </a>
-            ) : null}
+            <div className="flex flex-wrap gap-2.5 mb-5">
+              {project.repoUrl ? (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentDev/60 rounded-full px-4 py-2 transition-colors hover:bg-accentDev hover:text-bg"
+                >
+                  <GithubIcon size={14} />
+                  <span>{labels.viewGithub}</span>
+                </a>
+              ) : null}
+              {project.liveUrl ? (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-emerald-400/60 rounded-full px-4 py-2 transition-colors hover:bg-emerald-400 hover:text-bg"
+                >
+                  <ExternalLink size={14} aria-hidden="true" />
+                  <span>{labels.liveDemo}</span>
+                </a>
+              ) : null}
+              {!project.repoUrl && project.figmaUrl ? (
+                <a
+                  href={project.figmaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-body text-[12px] font-medium tracking-[0.1em] uppercase text-ink border border-accentUx/60 rounded-full px-4 py-2 transition-colors hover:bg-accentUx hover:text-bg"
+                >
+                  <ExternalLink size={14} aria-hidden="true" />
+                  <span>{labels.viewFigma}</span>
+                </a>
+              ) : null}
+            </div>
             <section className="max-w-[65ch] mb-12 md:mb-16">
               <ScrollReveal distance={30} duration={600}>
                 <p className="font-body text-[15px] md:text-[16px] leading-relaxed text-ink/90">
@@ -396,39 +464,39 @@ export default function ProjectDetailPageClient({
         )}
 
         <div
-            className="relative w-full mx-auto rounded-2xl overflow-hidden border border-border mb-10 md:mb-12 bg-surface"
-            style={
-              project.coverType === "video"
-                ? { aspectRatio: "16 / 10" }
-                : {
-                    // Match the cover's real aspect ratio so nothing is cropped (regression fix).
-                    aspectRatio: `${coverDimensions.width} / ${coverDimensions.height}`,
-                    maxWidth: `min(100%, calc(72vh * ${(
-                      coverDimensions.width / coverDimensions.height
-                    ).toFixed(4)}))`,
-                  }
-            }
-          >
-            {project.coverType === "video" ? (
-              <video
-                src={project.coverSrc}
-                className="absolute inset-0 h-full w-full object-cover"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              />
-            ) : (
-              <Image
-                src={project.coverSrc}
-                alt={`${project.title} hero`}
-                fill
-                priority
-                sizes="(min-width: 1248px) 1152px, 100vw"
-                className="object-contain"
-              />
-            )}
+          className="relative w-full mx-auto rounded-2xl overflow-hidden border border-border mb-10 md:mb-12 bg-surface"
+          style={
+            project.coverType === "video"
+              ? { aspectRatio: "16 / 10" }
+              : {
+                  aspectRatio: `${coverDimensions.width} / ${coverDimensions.height}`,
+                  maxWidth: `min(100%, calc(72vh * ${(
+                    coverDimensions.width / coverDimensions.height
+                  ).toFixed(4)}))`,
+                }
+          }
+        >
+          {project.coverType === "video" ? (
+            <video
+              src={project.coverSrc}
+              aria-label={`${project.title} demo video`}
+              className="absolute inset-0 h-full w-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            />
+          ) : (
+            <Image
+              src={project.coverSrc}
+              alt={`${project.title} hero`}
+              fill
+              priority
+              sizes="(min-width: 1248px) 1152px, 100vw"
+              className="object-contain"
+            />
+          )}
         </div>
 
         <section className="mb-14 md:mb-20">
@@ -505,7 +573,7 @@ export default function ProjectDetailPageClient({
               className="rounded-2xl border border-border bg-surface/60 overflow-hidden p-6 md:p-8 shadow-[0_0_0_1px_rgba(255,255,255,0.02)] group-hover:shadow-[0_18px_50px_rgba(0,0,0,0.45)] transition-shadow"
             >
               <p className="font-body text-[12px] uppercase tracking-[0.12em] text-muted mb-2">
-                Next Project
+                {labels.nextProject}
               </p>
               <h2 className="font-display text-[clamp(24px,3vw,40px)] leading-tight uppercase mb-2 group-hover:text-white transition-colors">
                 {nextProject.title}
@@ -540,16 +608,17 @@ export default function ProjectDetailPageClient({
               <button
                 type="button"
                 onClick={() => setLightboxItem(null)}
-                aria-label="Close"
+                aria-label={labels.closeAria}
                 className="absolute -top-10 right-0 font-body text-[13px] uppercase tracking-[0.12em] text-muted hover:text-ink transition-colors"
               >
-                X Close
+                {labels.close}
               </button>
-              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-border bg-surface">
+              <div className="relative flex items-center justify-center max-h-[78vh] rounded-2xl overflow-hidden border border-border bg-surface">
                 {lightboxItem.type === "video" ? (
                   <video
                     src={lightboxItem.src}
-                    className="h-full w-full object-contain"
+                    aria-label={lightboxItem.caption ?? project.title}
+                    className="max-h-[78vh] w-full object-contain"
                     autoPlay
                     muted
                     loop
@@ -563,7 +632,7 @@ export default function ProjectDetailPageClient({
                     alt={lightboxItem.caption ?? project.title}
                     width={getImageDimensions(lightboxItem.src).width}
                     height={getImageDimensions(lightboxItem.src).height}
-                    className="h-full w-full object-contain"
+                    className="max-h-[78vh] w-auto object-contain"
                   />
                 )}
               </div>

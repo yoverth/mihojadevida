@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ProjectDetailPageClient from "@/components/work/ProjectDetailPageClient";
 import { projects } from "@/lib/projects";
+import { SITE_CONFIG } from "@/lib/site";
 
 interface PageProps {
   params: {
@@ -25,8 +26,19 @@ export function generateMetadata({ params }: PageProps): Metadata {
   }
 
   return {
-    title: `${project.title} | Hussein Abdow`,
+    title: project.title,
     description: project.summary,
+    alternates: {
+      canonical: `/work/${project.category}/${project.slug}`,
+    },
+    openGraph: {
+      title: `${project.title} | ${SITE_CONFIG.name}`,
+      description: project.summary,
+      url: `/work/${project.category}/${project.slug}`,
+      ...(project.coverType === "image"
+        ? { images: [{ url: project.coverSrc, alt: project.title }] }
+        : {}),
+    },
   };
 }
 

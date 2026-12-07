@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+import { useLanguage } from "@/context/LanguageContext";
 
 const INTERACTIVE_SELECTOR =
   'a, button:not(:disabled), [role="button"], input, textarea, select, .cursor-pointer';
@@ -15,6 +16,7 @@ const FILL_NORMAL = "rgba(56, 189, 248, 0)";
 const FILL_HOVER = "rgba(56, 189, 248, 0.12)";
 
 export default function CustomCursor() {
+  const { lang } = useLanguage();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
@@ -65,7 +67,7 @@ export default function CustomCursor() {
 
   return (
     <motion.div
-      aria-hidden
+      aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[70]"
       style={{ x: reduced ? x : springX, y: reduced ? y : springY }}
     >
@@ -96,7 +98,7 @@ export default function CustomCursor() {
               exit={{ opacity: 0, scale: 0.6 }}
               transition={reduced ? { duration: 0.1 } : { duration: 0.18, ease: "easeOut" }}
             >
-              Press
+              {lang === "es" ? "Clic" : "Press"}
             </motion.span>
           )}
         </AnimatePresence>

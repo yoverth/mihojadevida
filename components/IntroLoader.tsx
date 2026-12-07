@@ -2,11 +2,15 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useLanguage } from "@/context/LanguageContext";
 
 const INTRO_PLAYED_KEY = "introPlayed";
 const INTRO_COMPLETE_EVENT = "portfolio:intro-complete";
 
-const QUOTE = "The world is full of things nobody has built yet. I find that difficult to ignore.";
+const QUOTES = {
+  en: "The world is full of things nobody has built yet. I find that difficult to ignore.",
+  es: "El mundo está lleno de cosas que nadie ha construido todavía. Me resulta difícil ignorarlo.",
+};
 
 // Deterministic pseudo-random in [0, 1) per index so SSR and client match
 const rand = (i: number) => {
@@ -39,9 +43,13 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export default function IntroLoader() {
+  const { lang } = useLanguage();
   const [isVisible, setIsVisible] = useState(true);
   const [skipAnimation, setSkipAnimation] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+
+  const quote = QUOTES[lang];
+  const portfolioLabel = lang === "es" ? "PORTAFOLIO / 2026" : "PORTFOLIO / 2026";
 
   useIsomorphicLayoutEffect(() => {
     // One-time-per-session: if the intro already played, skip instantly (before first paint).
@@ -125,10 +133,10 @@ export default function IntroLoader() {
           {shouldReduceMotion ? (
             <div className="relative flex flex-col items-center space-y-6 text-center max-w-[640px]">
               <div className="font-display font-semibold text-[clamp(20px,4.2vw,38px)] leading-snug text-ink">
-                {QUOTE}
+                {quote}
               </div>
               <div className="font-display italic text-[16px] text-ink/70">
-                &mdash; Hussein
+                &mdash; Yoverth
               </div>
             </div>
           ) : (
@@ -140,13 +148,13 @@ export default function IntroLoader() {
                 transition={{ duration: 0.3, ease: "easeOut" }}
                 className="flex flex-col space-y-1 font-body text-[13px] font-medium tracking-[0.1em] text-ink/60 uppercase"
               >
-                <span>HUSSEIN ABDOW</span>
-                <span className="text-ink/40">PORTFOLIO / 2026</span>
+                <span>YOVERTH PRECIADO</span>
+                <span className="text-ink/40">{portfolioLabel}</span>
               </motion.div>
 
               {/* Step 2: Quote, revealed word by word */}
               <h2 className="font-display font-semibold text-[clamp(22px,4.2vw,38px)] leading-snug text-ink">
-                {QUOTE.split(" ").map((word, i) => (
+                {quote.split(" ").map((word, i) => (
                   <motion.span
                     key={`${word}-${i}`}
                     className="inline-block will-change-transform"
@@ -159,7 +167,7 @@ export default function IntroLoader() {
                     }}
                   >
                     {word}
-                    {i < QUOTE.split(" ").length - 1 ? "\u00A0" : ""}
+                    {i < quote.split(" ").length - 1 ? "\u00A0" : ""}
                   </motion.span>
                 ))}
               </h2>
@@ -171,7 +179,7 @@ export default function IntroLoader() {
                 transition={{ delay: 2.4, duration: 0.4, ease: "easeOut" }}
                 className="font-display italic text-[clamp(14px,1.8vw,18px)] text-ink/70"
               >
-                &mdash; Hussein
+                &mdash; Yoverth
               </motion.div>
 
               {/* Step 4: Progress line */}

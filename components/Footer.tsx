@@ -1,7 +1,14 @@
+"use client";
+
 import { socialLinks } from "@/lib/socialLinks";
+import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
 
 export default function Footer() {
+  const { lang } = useLanguage();
+
+  const privacyLabel = lang === "es" ? "Política de Privacidad" : "Privacy Policy";
+
   return (
     <footer className="w-full border-t border-border py-8 px-6 md:px-16">
       <div className="max-w-[1200px] mx-auto flex flex-col items-center gap-4">
@@ -25,7 +32,7 @@ export default function Footer() {
             href="/privacy"
             className="transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accentUx focus-visible:outline-offset-4 rounded"
           >
-            Privacy Policy
+            {privacyLabel}
           </Link>
         </p>
       </div>
